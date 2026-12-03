@@ -40,9 +40,16 @@
     label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.93rem; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    .code-input { font-family: monospace; font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-color: #3b4b6b; }
+    .code-input { font-family: monospace; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-color: #3b4b6b; }
     .vin-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .garage-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .voice-banner { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-voice { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid var(--blue); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-voice.listening { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: var(--red); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .input-with-mic { display: flex; gap: 6px; align-items: center; }
+    .btn-mic-sm { background: var(--card-alt); border: 1px solid var(--border); color: var(--blue); border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+    .btn-mic-sm.listening { border-color: var(--red); color: var(--red); background: rgba(239, 68, 68, 0.15); }
     .crew-selector { display: flex; gap: 8px; }
     .crew-btn { flex: 1; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; font-weight: 700; text-align: center; transition: 0.15s; font-size: 0.88rem; }
     .crew-btn.active { background: rgba(245, 158, 11, 0.15); border-color: var(--accent); color: var(--accent); }
@@ -86,23 +93,23 @@
   <div class="logo">
     <div class="logo-badge">BAYSHEET PRO</div>
     <div>
-      <h1>OBD-II Shop Foreman</h1>
-      <div class="sub">VIN Decoder • 9,500+ Offline Codes • NHTSA Recalls • AI R&amp;R</div>
+      <h1>OBD-II &amp; Symptom Shop Foreman</h1>
+      <div class="sub">Voice Input • VIN Decoder • 9,500+ Offline Codes • AI R&amp;R</div>
       <div id="dbStatus" class="db-status">⏳ Checking offline code database...</div>
     </div>
   </div>
   <div class="header-actions">
     <button class="btn-ghost" onclick="togglePanel('historyPanel')">Saved Jobs (<span id="savedCount">0</span>)</button>
     <button class="btn-ghost" onclick="togglePanel('backupPanel')">💾 Sync / Backup</button>
-    <button class="btn-ghost" onclick="togglePanel('settingsPanel')">⚙️ API Key</button>
+    <button class="btn-ghost" onclick="togglePanel('settingsPanel')">⚙️ API Key &amp; Model</button>
   </div>
 </header>
 
 <!-- API SETTINGS PANEL -->
 <div id="settingsPanel" class="panel hidden no-print">
-  <div class="section-title">Free Gemini API Configuration</div>
+  <div class="section-title">Gemini API &amp; Model Selection (Free &amp; Paid Tiers)</div>
   <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-    Get a free API key from <strong>aistudio.google.com</strong>. Stored locally on this device only.
+    Get a free or paid API key from <strong>aistudio.google.com</strong>. Stored locally on this device only.
   </p>
   <div class="grid-2">
     <div>
@@ -110,15 +117,28 @@
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
     </div>
     <div>
-      <label>Model</label>
+      <label>Select Gemini Model</label>
       <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast &amp; Free Tier)</option>
-        <option value="gemini-3.5-flash">Gemini 3.5 Flash (Deep Diagnostics)</option>
-        
+        <optgroup label="Free &amp; Fast Tier Models">
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fastest • Free Tier Default)</option>
+          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Ultra-Light • Free Tier)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Balanced • Free &amp; Paid)</option>
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash (Standard Flash • Free &amp; Paid)</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Everyday Gen-4 • Free &amp; Paid)</option>
+        </optgroup>
+        <optgroup label="Paid / Frontier Reasoning Models">
+          <option value="gemini-4-argon">Gemini 4 Argon (Fast Frontier Reasoning • Paid)</option>
+          <option value="gemini-4-neon">Gemini 4 Neon (Complex Engineering • Paid)</option>
+          <option value="gemini-4-carbon">Gemini 4 Carbon (Strongest Flagship Reasoning • Paid)</option>
+          <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview (Deep Reasoning • Paid)</option>
+        </optgroup>
       </select>
     </div>
   </div>
-  <button class="btn-primary" style="margin-top:10px; padding:10px;" onclick="saveSettings()">Save Key to Device</button>
+  <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+    <button class="btn-primary" style="margin-top:0; flex:2; min-width:180px; padding:11px;" onclick="saveSettings()">Save Key &amp; Model to Device</button>
+    <button class="btn-ghost" style="flex:1; min-width:160px;" onclick="fetchLiveModelsFromApi()">🔄 Sync Latest Models from API</button>
+  </div>
 </div>
 
 <!-- BACKUP / SYNC PANEL (PC <-> ANDROID TRANSFER) -->
@@ -144,6 +164,17 @@
 
 <!-- MAIN DIAGNOSTIC INPUT -->
 <div class="panel no-print">
+  <!-- HANDS-FREE VOICE COMMAND BAR -->
+  <div class="voice-banner">
+    <div style="flex:1; min-width:220px;">
+      <div style="font-weight:800; font-size:0.9rem; color:var(--blue);">🎙️ Hands-Free Garage Voice Fill</div>
+      <div id="voiceStatusText" style="font-size:0.8rem; color:var(--muted);">
+        Tap &amp; speak naturally (e.g., <em>"2015 Chevy Silverado 5.3, two techs, grinding noise when braking, code C0035"</em>)
+      </div>
+    </div>
+    <button id="smartVoiceBtn" class="btn-voice" onclick="startSmartVoiceFill()">🎙️ Speak Vehicle, Codes &amp; Issue</button>
+  </div>
+
   <!-- MY GARAGE QUICK SELECTOR -->
   <div class="garage-bar">
     <div style="flex:1; min-width:220px;">
@@ -161,7 +192,7 @@
   <!-- 17-DIGIT VIN DECODER -->
   <div class="vin-row">
     <div style="flex:1; min-width:220px;">
-      <label>17-Digit VIN Auto-Decoder (NHTSA Free Lookup)</label>
+      <label>17-Digit VIN Auto-Decoder (Optional • NHTSA Free Lookup)</label>
       <input type="text" id="vinInput" class="code-input" style="font-size:0.95rem;" maxlength="17" placeholder="Enter 17-digit VIN (or partial VIN)..." />
     </div>
     <button id="vinBtn" class="btn-ghost" style="border-color:var(--blue); color:var(--blue);" onclick="decodeVin()">🔍 Decode VIN</button>
@@ -187,11 +218,14 @@
     </div>
   </div>
 
-  <!-- CODES & CREW SIZE -->
+  <!-- CODES (OPTIONAL) & CREW SIZE -->
   <div class="grid-2" style="margin-bottom:12px;">
     <div>
-      <label>OBD-II Trouble Code(s) (Space or Comma Separated)</label>
-      <input type="text" id="dtcInput" class="code-input" placeholder="P0171, P0174, P0300" oninput="runInstantOfflineCheck()" />
+      <label>OBD-II Trouble Code(s) <span style="color:var(--green);">(Optional — Leave Blank if No Light)</span></label>
+      <div class="input-with-mic">
+        <input type="text" id="dtcInput" class="code-input" placeholder="e.g. P0171, P0300 (or leave empty)" oninput="runInstantOfflineCheck()" />
+        <button class="btn-mic-sm" title="Dictate Codes" onclick="dictateIntoField('dtcInput', this, true)">🎙️</button>
+      </div>
     </div>
     <div>
       <label>Crew Size Working on Job</label>
@@ -206,12 +240,18 @@
   <!-- SYMPTOMS & FREEZE FRAME / LIVE DATA -->
   <div class="grid-2">
     <div>
-      <label>Driver Symptoms / Observations (Optional)</label>
-      <input type="text" id="symptomsInput" placeholder="e.g. Rough idle cold, hissing near intake..." />
+      <label>Describe Problem / Symptoms (Required if No Code)</label>
+      <div class="input-with-mic">
+        <input type="text" id="symptomsInput" placeholder="e.g. Rough idle cold, squealing belt, won't crank..." />
+        <button class="btn-mic-sm" title="Dictate Symptoms" onclick="dictateIntoField('symptomsInput', this, false)">🎙️</button>
+      </div>
     </div>
     <div>
       <label>Scanner Freeze-Frame / Live Data (Optional)</label>
-      <input type="text" id="liveDataInput" placeholder="e.g. LTFT B1 +18%, MAF 2.1 g/s, ECT 195F" />
+      <div class="input-with-mic">
+        <input type="text" id="liveDataInput" placeholder="e.g. LTFT B1 +18%, MAF 2.1 g/s, ECT 195F" />
+        <button class="btn-mic-sm" title="Dictate Live Data" onclick="dictateIntoField('liveDataInput', this, false)">🎙️</button>
+      </div>
     </div>
   </div>
 
@@ -234,12 +274,16 @@
 
 <script>
   const FALLBACK_DTC_DB = {
+    "P0101": { desc: "Mass Air Flow (MAF) Circuit Range/Performance", causes: ["Dirty/faulty MAF sensor", "Intake air boot tear", "Vacuum leak"] },
+    "P0128": { desc: "Coolant Thermostat (Coolant Temp Below Regulating Temp)", causes: ["Thermostat stuck open", "Low coolant level", "Faulty ECT sensor"] },
     "P0171": { desc: "System Too Lean (Bank 1)", causes: ["Vacuum leak", "Dirty/faulty MAF sensor", "Weak fuel pump or clogged filter"] },
     "P0174": { desc: "System Too Lean (Bank 2)", causes: ["Intake manifold gasket leak", "PCV hose leak", "MAF sensor contamination"] },
     "P0300": { desc: "Random/Multiple Cylinder Misfire Detected", causes: ["Worn spark plugs/coils", "Vacuum leak", "Low fuel pressure"] },
     "P0420": { desc: "Catalyst System Efficiency Below Threshold (Bank 1)", causes: ["Failing catalytic converter", "Exhaust leak before downstream O2 sensor", "Lazy O2 sensor"] },
+    "P0430": { desc: "Catalyst System Efficiency Below Threshold (Bank 2)", causes: ["Failing Bank 2 catalytic converter", "Exhaust manifold leak", "Faulty O2 sensor"] },
     "P0442": { desc: "Evaporative Emission Control System Leak Detected (Small Leak)", causes: ["Loose or cracked gas cap", "Purge valve stuck open", "Cracked EVAP vapor hose"] },
-    "P0455": { desc: "Evaporative Emission Control System Leak Detected (Gross Leak)", causes: ["Missing/loose gas cap", "Disconnected EVAP line", "Faulty canister vent solenoid"] }
+    "P0455": { desc: "Evaporative Emission Control System Leak Detected (Gross Leak)", causes: ["Missing/loose gas cap", "Disconnected EVAP line", "Faulty canister vent solenoid"] },
+    "C0035": { desc: "Left Front Wheel Speed Sensor Circuit", causes: ["Damaged ABS wheel speed sensor wire", "Corroded connector", "Failing wheel hub bearing"] }
   };
 
   let FULL_DTC_DB = {};
@@ -335,9 +379,22 @@
   // --- INIT ---
   window.onload = () => {
     const savedKey = localStorage.getItem("baysheet_gemini_key") || "";
-    const savedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
+    let savedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
+    // Auto-migrate retired 2.5 models if stored from earlier version
+    if (savedModel.includes("2.5")) {
+      savedModel = "gemini-3.5-flash-lite";
+      localStorage.setItem("baysheet_gemini_model", savedModel);
+    }
     document.getElementById("apiKeyInput").value = savedKey;
-    document.getElementById("modelSelect").value = savedModel;
+    const sel = document.getElementById("modelSelect");
+    if (![...sel.options].some(o => o.value === savedModel)) {
+      const opt = document.createElement("option");
+      opt.value = savedModel;
+      opt.textContent = savedModel;
+      sel.appendChild(opt);
+    }
+    sel.value = savedModel;
+
     if (!savedKey) {
       document.getElementById("settingsPanel").classList.remove("hidden");
     }
@@ -359,7 +416,152 @@
     localStorage.setItem("baysheet_gemini_key", key);
     localStorage.setItem("baysheet_gemini_model", model);
     document.getElementById("settingsPanel").classList.add("hidden");
-    alert("API settings saved to this device.");
+    alert(`Saved! Active model set to: ${model}`);
+  }
+
+  // Dynamically fetch all models enabled on the user's Gemini API key
+  async function fetchLiveModelsFromApi() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    if (!key) return alert("Paste your Gemini API key first so we can query your available models.");
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Failed to fetch models");
+      const genModels = (data.models || []).filter(m =>
+        (m.supportedGenerationMethods || []).includes("generateContent") &&
+        m.name.includes("gemini")
+      );
+      if (!genModels.length) throw new Error("No generateContent models returned.");
+      const sel = document.getElementById("modelSelect");
+      const currentVal = sel.value;
+      sel.innerHTML = genModels.map(m => {
+        const id = m.name.replace("models/", "");
+        return `<option value="${id}">${m.displayName || id} (${id})</option>`;
+      }).join("");
+      if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+      alert(`Synced ${genModels.length} live Gemini models directly from Google AI!`);
+    } catch (err) {
+      alert("Model Sync Error: " + err.message);
+    }
+  }
+
+  // --- VOICE RECOGNITION (WEB SPEECH API FOR ANDROID & PC CHROME) ---
+  function getSpeechRecognizer() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert("Voice recognition is not supported in this browser. Please use Chrome on Android or Windows/Mac PC.");
+      return null;
+    }
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    return rec;
+  }
+
+  function dictateIntoField(fieldId, btnEl, isCodeField) {
+    const rec = getSpeechRecognizer();
+    if (!rec) return;
+    btnEl.classList.add("listening");
+    rec.onresult = (e) => {
+      let transcript = e.results[0][0].transcript.trim();
+      const input = document.getElementById(fieldId);
+      if (isCodeField) {
+        // Normalize spoken codes like "P zero one seven one" -> "P0171"
+        transcript = transcript.toUpperCase()
+          .replace(/\bZERO\b/g, "0").replace(/\bOH\b/g, "0")
+          .replace(/\bONE\b/g, "1").replace(/\bTWO\b/g, "2")
+          .replace(/\bTHREE\b/g, "3").replace(/\bFOUR\b/g, "4")
+          .replace(/\bFIVE\b/g, "5").replace(/\bSIX\b/g, "6")
+          .replace(/\bSEVEN\b/g, "7").replace(/\bEIGHT\b/g, "8")
+          .replace(/\bNINE\b/g, "9")
+          .replace(/([PBCU])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])/g, "$1$2$3$4$5");
+        input.value = input.value ? `${input.value}, ${transcript}` : transcript;
+        runInstantOfflineCheck();
+      } else {
+        input.value = input.value ? `${input.value}; ${transcript}` : transcript;
+      }
+    };
+    rec.onerror = (e) => alert("Voice capture error: " + e.error);
+    rec.onend = () => btnEl.classList.remove("listening");
+    rec.start();
+  }
+
+  function startSmartVoiceFill() {
+    const rec = getSpeechRecognizer();
+    if (!rec) return;
+    const btn = document.getElementById("smartVoiceBtn");
+    const statusTxt = document.getElementById("voiceStatusText");
+    btn.classList.add("listening");
+    btn.textContent = "🛑 Listening... Speak Now";
+    statusTxt.textContent = "Listening for vehicle year, make, model, crew size, codes, and symptoms...";
+
+    rec.onresult = (e) => {
+      const raw = e.results[0][0].transcript.trim();
+      statusTxt.innerHTML = `Heard: <strong>"${raw}"</strong>`;
+      parseSpokenDiagnostic(raw);
+    };
+    rec.onerror = (e) => {
+      statusTxt.innerHTML = `<span style="color:var(--red);">Voice error: ${e.error}. Try again.</span>`;
+    };
+    rec.onend = () => {
+      btn.classList.remove("listening");
+      btn.textContent = "🎙️ Speak Vehicle, Codes & Issue";
+    };
+    rec.start();
+  }
+
+  function parseSpokenDiagnostic(spoken) {
+    let text = spoken;
+    // 1. Extract 4-digit model year (1996-2029)
+    const yearMatch = text.match(/\b(199\d|20[0-2]\d)\b/);
+    if (yearMatch) {
+      document.getElementById("vehYear").value = yearMatch[1];
+      text = text.replace(yearMatch[0], "");
+    }
+
+    // 2. Extract Crew Size ("two techs", "2 people", "three mechanics")
+    if (/\b(three|3)\s*(tech|techs|people|guys|mechanics)\b/i.test(text)) {
+      selectCrew(3, document.querySelector('.crew-btn[data-crew="3"]'));
+    } else if (/\b(two|2)\s*(tech|techs|people|guys|mechanics)\b/i.test(text)) {
+      selectCrew(2, document.querySelector('.crew-btn[data-crew="2"]'));
+    } else if (/\b(one|1|solo)\s*(tech|person|guy|mechanic)\b/i.test(text)) {
+      selectCrew(1, document.querySelector('.crew-btn[data-crew="1"]'));
+    }
+
+    // 3. Extract spoken OBD-II codes (e.g., "P0171" or "P 0 1 7 1")
+    const normalizedForCodes = text.toUpperCase()
+      .replace(/\bZERO\b/g, "0").replace(/\bOH\b/g, "0")
+      .replace(/([PBCU])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])/g, "$1$2$3$4$5");
+    const foundCodes = normalizedForCodes.match(/\b[PBCU][0-9A-F]{4}\b/g);
+    if (foundCodes && foundCodes.length) {
+      document.getElementById("dtcInput").value = [...new Set(foundCodes)].join(", ");
+      runInstantOfflineCheck();
+    }
+
+    // 4. Match common makes if Make field is blank
+    const commonMakes = ["Ford", "Chevrolet", "Chevy", "GMC", "Dodge", "Ram", "Jeep", "Chrysler", "Toyota", "Honda", "Nissan", "Subaru", "Hyundai", "Kia", "Mazda", "Volkswagen", "VW", "BMW", "Mercedes", "Audi", "Lexus", "Acura", "Infiniti", "Cadillac", "Buick", "Lincoln", "Pontiac", "Saturn", "Mitsubishi", "Volvo"];
+    for (const m of commonMakes) {
+      const rx = new RegExp(`\\b${m}\\b`, "i");
+      if (rx.test(spoken)) {
+        document.getElementById("vehMake").value = m === "Chevy" ? "Chevrolet" : m;
+        // Grab next 1-2 words after Make as likely Model
+        const afterMake = spoken.split(rx)[1]?.trim().split(/\s+/);
+        if (afterMake && afterMake.length && !document.getElementById("vehModel").value) {
+          document.getElementById("vehModel").value = afterMake[0].replace(/[,.;]/g, "");
+        }
+        break;
+      }
+    }
+
+    // 5. Extract engine displacement (e.g. "5.3", "5.0 liter", "3.5L", "2.4")
+    const engMatch = spoken.match(/\b(\d\.\d)\s*(?:l|liter|litre)?\b/i);
+    if (engMatch) {
+      document.getElementById("vehEngine").value = `${engMatch[1]}L`;
+    }
+
+    // 6. Put full spoken description into Symptoms so nothing is lost
+    document.getElementById("symptomsInput").value = spoken;
   }
 
   // --- MY GARAGE VEHICLE MANAGEMENT ---
@@ -492,12 +694,12 @@
     }
   }
 
-  // --- GENERATE ALLDATA / MITCHELL / IDENTIFIX STYLE JOB SHEET ---
+  // --- GENERATE JOB SHEET (WORKS WITH CODES, SYMPTOMS ONLY, OR BOTH) ---
   async function generateShopSheet() {
     const apiKey = localStorage.getItem("baysheet_gemini_key");
     if (!apiKey) {
       document.getElementById("settingsPanel").classList.remove("hidden");
-      alert("Please paste your free Gemini API key first.");
+      alert("Please paste your Gemini API key first.");
       return;
     }
 
@@ -507,15 +709,16 @@
     const engine = document.getElementById("vehEngine").value.trim() || "Standard Engine";
     const vin = document.getElementById("vinInput").value.trim().toUpperCase();
     const rawCodes = document.getElementById("dtcInput").value.trim().toUpperCase();
-    const symptoms = document.getElementById("symptomsInput").value.trim() || "None reported";
+    const symptoms = document.getElementById("symptomsInput").value.trim();
     const liveData = document.getElementById("liveDataInput").value.trim() || "None provided";
 
-    if (!rawCodes) {
-      alert("Enter at least one OBD-II trouble code (e.g., P0420).");
+    if (!rawCodes && !symptoms) {
+      alert("Please enter either an OBD-II trouble code OR describe the problem/symptoms in the vehicle.");
       return;
     }
 
     const vehicleStr = `${year || "Any Year"} ${make || "Any Make"} ${model || "Any Model"} (${engine})`;
+    const modeLabel = rawCodes ? `Codes: ${rawCodes}` : "Symptom-Based Diagnosis (No Trouble Codes)";
     const btn = document.getElementById("generateBtn");
     const statusBox = document.getElementById("statusBox");
     const outBox = document.getElementById("jobSheetOutput");
@@ -529,14 +732,16 @@
 
 Vehicle: ${vehicleStr}
 VIN: ${vin || "Not provided"}
-OBD-II Code(s): ${rawCodes}
+OBD-II Code(s): ${rawCodes || "NONE PROVIDED (Diagnose strictly from physical symptoms, noises, leaks, and vehicle history)"}
 Crew Size Working Together: ${crewSize} ${crewSize === 1 ? "person" : "people"}
-Driver Symptoms: ${symptoms}
+Driver Symptoms / Problem Description: ${symptoms || "None reported"}
 Scanner Freeze-Frame / Live Data: ${liveData}
 
-Analyze all codes and any live data together (if multiple codes share a single root cause, call that out clearly). Return ONLY valid JSON matching this exact schema with no markdown fences:
+If OBD-II codes are provided, analyze all codes together alongside any symptoms. If NO codes are provided, perform a thorough symptom-based mechanical/electrical diagnosis for this exact vehicle (including known TSBs/common failure points for this year/make/model) and provide the full R&R procedure for the primary fix.
+
+Return ONLY valid JSON matching this exact schema with no markdown fences:
 {
-  "jobTitle": "string (concise repair title)",
+  "jobTitle": "string (concise repair or diagnostic title)",
   "quickSpecs": {
     "oilSpecAndCapacity": "string (e.g. 5W-20 Synthetic • 6.0 qts w/ filter)",
     "coolantType": "string (e.g. Motorcraft Orange / Dex-Cool)",
@@ -545,17 +750,17 @@ Analyze all codes and any live data together (if multiple codes share a single r
     "firingOrder": "string (e.g. 1-3-7-2-6-5-4-8 or N/A)"
   },
   "codeBreakdown": [
-    { "code": "string", "definition": "string", "system": "string" }
+    { "code": "string (DTC code, or 'SYMPTOM' if no code was entered)", "definition": "string", "system": "string" }
   ],
-  "rootCauseSummary": "string (plain-English shop foreman breakdown of what is failing, how codes interact, and what any provided freeze-frame data proves)",
+  "rootCauseSummary": "string (plain-English shop foreman breakdown of what is failing, how codes/symptoms interact, and what any provided freeze-frame data proves)",
   "confirmedFixes": [
-    { "cause": "string", "likelihoodPercent": "string (e.g. 68%)", "quickTest": "string (exact multimeter ohm/voltage check, smoke/vacuum test, or bidirectional scan test before buying parts)" }
+    { "cause": "string", "likelihoodPercent": "string (e.g. 68%)", "quickTest": "string (exact physical inspection, multimeter ohm/voltage check, smoke/vacuum test, or road-test check before buying parts)" }
   ],
   "laborEstimate": {
     "flatRate1TechHours": "string (standard book time, e.g. 1.5 hrs)",
     "diy1TechHours": "string (realistic driveway estimate accounting for rusty bolts & floor jacks)",
     "crewAdjustedHours": "string (realistic estimate for ${crewSize} person(s))",
-    "crewWorkflowNote": "string (exact division of labor for ${crewSize} person(s), or honest note if tight engine bay space limits parallel work)",
+    "crewWorkflowNote": "string (exact division of labor for ${crewSize} person(s), or honest note if tight space limits parallel work)",
     "difficulty": "Beginner | Intermediate | Advanced | Master Tech"
   },
   "safetyWarnings": ["string"],
@@ -563,9 +768,9 @@ Analyze all codes and any live data together (if multiple codes share a single r
     { "name": "string", "category": "Standard | Specialty | Supplies" }
   ],
   "repairSteps": [
-    { "stepNumber": 1, "title": "string", "instruction": "string (detailed step-by-step OEM R&R instructions)", "torqueOrSpec": "string (exact torque spec, fluid capacity, or 'N/A')" }
+    { "stepNumber": 1, "title": "string", "instruction": "string (detailed step-by-step OEM R&R instructions for the #1 most likely repair)", "torqueOrSpec": "string (exact torque spec, fluid capacity, or 'N/A')" }
   ],
-  "postRepairVerification": ["string (PCM/throttle relearn procedure, drive cycle monitors, or live data PIDs to verify fix)"]
+  "postRepairVerification": ["string (relearn procedure, road test, or live data check to confirm the fix)"]
 }`;
 
     const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
@@ -593,7 +798,7 @@ Analyze all codes and any live data together (if multiple codes share a single r
 
       const rawText = data.candidates[0].content.parts[0].text;
       const jobData = JSON.parse(rawText);
-      jobData._meta = { vehicle: vehicleStr, vin, codes: rawCodes, crewSize, date: new Date().toLocaleDateString() };
+      jobData._meta = { vehicle: vehicleStr, vin, codes: modeLabel, crewSize, modelUsed: selectedModel, date: new Date().toLocaleDateString() };
       jobData._recalls = recalls;
       jobData._hotlineChat = [];
 
@@ -631,272 +836,4 @@ Analyze all codes and any live data together (if multiple codes share a single r
     const warningsHtml = (job.safetyWarnings || []).map(w => `<div class="warn-box">⚠️ <strong>SAFETY:</strong> ${w}</div>`).join("");
 
     const qs = job.quickSpecs || {};
-    const quickSpecsHtml = `
-      <div style="margin-bottom:14px;">
-        <div class="section-title" style="font-size:0.85rem; margin-bottom:6px;">📋 Vehicle QuickSpecs</div>
-        <div class="grid-5">
-          <div class="spec-box"><label>Engine Oil</label><div class="spec-val">${qs.oilSpecAndCapacity || "N/A"}</div></div>
-          <div class="spec-box"><label>Coolant</label><div class="spec-val">${qs.coolantType || "N/A"}</div></div>
-          <div class="spec-box"><label>Plug Gap</label><div class="spec-val">${qs.sparkPlugGap || "N/A"}</div></div>
-          <div class="spec-box"><label>Lug Torque</label><div class="spec-val">${qs.lugNutTorque || "N/A"}</div></div>
-          <div class="spec-box"><label>Firing Order</label><div class="spec-val">${qs.firingOrder || "N/A"}</div></div>
-        </div>
-      </div>
-    `;
-
-    const codesHtml = (job.codeBreakdown || []).map(c =>
-      `<div style="margin-bottom:6px;"><strong style="color:var(--accent); font-family:monospace;">${c.code}</strong> (${c.system}): ${c.definition}</div>`
-    ).join("");
-
-    const causesList = job.confirmedFixes || job.likelyCauses || [];
-    const causesHtml = causesList.map((c, idx) => `
-      <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
-        <div style="display:flex; justify-content:space-between; font-weight:700; gap:8px;">
-          <span>${idx + 1}. ${c.cause}</span>
-          <span style="color:var(--accent); white-space:nowrap;">${c.likelihoodPercent || c.probability} Confirmed Fix Rate</span>
-        </div>
-        <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;"><strong>Verify Before Buying Parts:</strong> ${c.quickTest}</div>
-      </div>
-    `).join("");
-
-    const toolsHtml = (job.toolsRequired || []).map(t => `
-      <label class="checklist-item" onclick="this.classList.toggle('done')">
-        <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('done')" />
-        <div>
-          <strong>${t.name}</strong>
-          ${t.category === "Specialty" ? '<span class="badge-spec">Specialty Tool</span>' : ''}
-          ${t.category === "Supplies" ? '<span class="badge-spec" style="color:var(--blue); background:rgba(56,189,248,0.15);">Shop Supply</span>' : ''}
-        </div>
-      </label>
-    `).join("");
-
-    const stepsHtml = (job.repairSteps || []).map(s => `
-      <label class="checklist-item" onclick="this.classList.toggle('done')">
-        <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('done')" />
-        <div style="width:100%;">
-          <div style="font-weight:800; color:var(--text);">Step ${s.stepNumber}: ${s.title}</div>
-          <div style="font-size:0.92rem; color:#cbd5e1; margin-top:4px;">${s.instruction}</div>
-          ${s.torqueOrSpec && s.torqueOrSpec !== "N/A" ? `<div style="margin-top:6px; font-size:0.82rem; color:var(--accent); font-weight:700;">🔩 SPEC / TORQUE: ${s.torqueOrSpec}</div>` : ''}
-        </div>
-      </label>
-    `).join("");
-
-    const verifyHtml = (job.postRepairVerification || []).map(v => `<li style="margin-left:18px; margin-bottom:4px;">${v}</li>`).join("");
-
-    const existingChatHtml = (job._hotlineChat || []).map(m =>
-      `<div class="chat-msg ${m.role === 'user' ? 'chat-user' : 'chat-ai'}"><strong>${m.role === 'user' ? 'You:' : 'Master Tech:'}</strong> ${m.text}</div>`
-    ).join("");
-
-    out.innerHTML = `
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <div style="font-size:0.82rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${job._meta.vehicle} • Codes: ${job._meta.codes}</div>
-            <h2 style="font-size:1.35rem; margin-top:2px;">${job.jobTitle}</h2>
-          </div>
-          <button class="btn-ghost no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
-        </div>
-
-        ${recallsHtml}
-        ${warningsHtml}
-        ${quickSpecsHtml}
-
-        <!-- LABOR & CREW TIME GRID -->
-        <div class="grid-4" style="margin-bottom:14px;">
-          <div class="stat-box">
-            <label>Book Time (1 Tech)</label>
-            <div class="stat-val">${job.laborEstimate.flatRate1TechHours}</div>
-          </div>
-          <div class="stat-box">
-            <label>Driveway Est. (1 Tech)</label>
-            <div class="stat-val">${job.laborEstimate.diy1TechHours}</div>
-          </div>
-          <div class="stat-box" style="border-color:var(--accent);">
-            <label>Crew Time (${job._meta.crewSize} Techs)</label>
-            <div class="stat-val">${job.laborEstimate.crewAdjustedHours}</div>
-          </div>
-          <div class="stat-box">
-            <label>Skill Level</label>
-            <div class="stat-val" style="color:var(--blue);">${job.laborEstimate.difficulty}</div>
-          </div>
-        </div>
-
-        <div class="tip-box">
-          <strong>👥 Crew Strategy (${job._meta.crewSize} ${job._meta.crewSize === 1 ? "Person" : "People"}):</strong> ${job.laborEstimate.crewWorkflowNote}
-        </div>
-
-        <div style="margin-top:14px;">
-          <div class="section-title">1. Code Breakdown &amp; Root Cause</div>
-          <div style="background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:10px;">
-            ${codesHtml}
-            <hr style="border:0; border-top:1px solid var(--border); margin:8px 0;" />
-            <p style="font-size:0.93rem;">${job.rootCauseSummary}</p>
-          </div>
-        </div>
-
-        <div style="margin-top:16px;">
-          <div class="section-title">2. Confirmed Fixes &amp; Pre-Parts Verification</div>
-          ${causesHtml}
-        </div>
-
-        <div style="margin-top:16px;">
-          <div class="section-title">3. Tools &amp; Supplies Checklist (Tap to Check Off)</div>
-          ${toolsHtml}
-        </div>
-
-        <div style="margin-top:16px;">
-          <div class="section-title">4. Step-by-Step R&amp;R Procedure</div>
-          ${stepsHtml}
-        </div>
-
-        <div style="margin-top:16px;">
-          <div class="section-title">5. Post-Repair Reset &amp; Verification</div>
-          <ul style="background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); font-size:0.92rem;">
-            ${verifyHtml}
-          </ul>
-        </div>
-
-        <!-- MASTER TECH HOTLINE FOLLOW-UP (IDENTIFIX STYLE) -->
-        <div class="hotline-box no-print">
-          <div class="section-title" style="color:var(--purple); margin-bottom:6px;">📞 Ask the Master Tech Hotline (Job-Specific Help)</div>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-            Stuck on a hidden bolt, wire color, connector release tab, or test reading on this ${job._meta.vehicle}? Ask below:
-          </p>
-          <div id="hotlineMessages">${existingChatHtml}</div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="text" id="hotlineInput" placeholder="e.g. Where is the Bank 1 upstream O2 connector located?" onkeydown="if(event.key==='Enter') askMasterTech()" />
-            <button id="hotlineBtn" class="btn-ghost" style="border-color:var(--purple); color:var(--purple); white-space:nowrap;" onclick="askMasterTech()">Ask Tech</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  async function askMasterTech() {
-    if (!activeJobContext) return;
-    const apiKey = localStorage.getItem("baysheet_gemini_key");
-    if (!apiKey) return alert("Set your Gemini API key first.");
-    const input = document.getElementById("hotlineInput");
-    const question = input.value.trim();
-    if (!question) return;
-
-    const btn = document.getElementById("hotlineBtn");
-    const msgBox = document.getElementById("hotlineMessages");
-    input.value = "";
-    btn.disabled = true;
-
-    activeJobContext._hotlineChat.push({ role: "user", text: question });
-    msgBox.innerHTML += `<div class="chat-msg chat-user"><strong>You:</strong> ${question}</div>`;
-    const loadingId = "loading_" + Date.now();
-    msgBox.innerHTML += `<div id="${loadingId}" class="chat-msg chat-ai" style="color:var(--muted);">Master Tech checking service manual...</div>`;
-
-    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
-    const contextPrompt = `You are an ASE Master Technician assisting a mechanic mid-repair on a ${activeJobContext._meta.vehicle} with code(s) ${activeJobContext._meta.codes} (${activeJobContext.jobTitle}).
-Give a direct, practical, shop-floor answer (wire colors, connector locations, bolt access tricks, or multimeter readings) to this follow-up question:
-"${question}"`;
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: contextPrompt }] }],
-          generationConfig: { temperature: 0.25 }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || "Error");
-      const reply = data.candidates[0].content.parts[0].text.trim();
-      document.getElementById(loadingId).remove();
-      activeJobContext._hotlineChat.push({ role: "ai", text: reply });
-      msgBox.innerHTML += `<div class="chat-msg chat-ai"><strong>Master Tech:</strong> ${reply}</div>`;
-      updateTopCachedJob(activeJobContext);
-    } catch (err) {
-      document.getElementById(loadingId).innerHTML = `<span style="color:var(--red);">Error: ${err.message}</span>`;
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  // --- CACHE & JSON EXPORT/IMPORT ---
-  function saveJobToCache(jobData) {
-    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
-    existing.unshift(jobData);
-    if (existing.length > 40) existing.pop();
-    localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
-    renderSavedJobs();
-  }
-
-  function updateTopCachedJob(updatedJob) {
-    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
-    if (existing.length && existing[0]._meta.codes === updatedJob._meta.codes && existing[0]._meta.vehicle === updatedJob._meta.vehicle) {
-      existing[0] = updatedJob;
-      localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
-    }
-  }
-
-  function renderSavedJobs() {
-    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
-    document.getElementById("savedCount").textContent = existing.length;
-    const list = document.getElementById("savedList");
-    if (!existing.length) {
-      list.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">No cached jobs yet. Every generated repair sheet saves here automatically for offline garage access.</div>`;
-      return;
-    }
-    list.innerHTML = existing.map((item, i) => `
-      <div class="saved-item" onclick="loadCachedJob(${i})">
-        <div>
-          <strong>${item._meta.vehicle}</strong> — <span style="color:var(--accent); font-family:monospace;">${item._meta.codes}</span>
-          <div style="font-size:0.8rem; color:var(--muted);">${item.jobTitle} (${item._meta.crewSize} Techs • ${item._meta.date})</div>
-        </div>
-        <span style="color:var(--blue); font-size:0.85rem; font-weight:700;">Open →</span>
-      </div>
-    `).join("");
-  }
-
-  function loadCachedJob(index) {
-    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
-    if (existing[index]) {
-      renderJobSheet(existing[index]);
-      document.getElementById("historyPanel").classList.add("hidden");
-    }
-  }
-
-  function exportBackup() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      garage: getGarage(),
-      savedJobs: JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]")
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `baysheet-backup-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-  }
-
-  function importBackup(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = JSON.parse(e.target.result);
-        if (Array.isArray(data.garage)) {
-          localStorage.setItem("baysheet_garage", JSON.stringify(data.garage));
-          renderGarageDropdown();
-        }
-        if (Array.isArray(data.savedJobs)) {
-          localStorage.setItem("baysheet_saved_jobs", JSON.stringify(data.savedJobs));
-          renderSavedJobs();
-        }
-        alert("Backup imported successfully!");
-      } catch {
-        alert("Invalid backup file.");
-      }
-    };
-    reader.readAsText(file);
-  }
-</script>
-</body>
-</html>
+    const quickSpecsHtml
