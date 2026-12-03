@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BaySheet OBD-II Pro | Shop Foreman &amp; Diagnostics</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-alt: #1a2336;
+      --border: #2a3650;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; line-height: 1.5; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-badge { background: var(--accent); color: #000; font-weight: 900; padding: 6px 10px; border-radius: 6px; font-size: 0.95rem; letter-spacing: 0.5px; }
+    h1 { font-size: 1.25rem; font-weight: 800; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .db-status { font-size: 0.75rem; color: var(--green); font-weight: 700; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-ghost { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); padding: 8px 11px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.93rem; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .code-input { font-family: monospace; font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-color: #3b4b6b; }
+    .vin-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .garage-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .crew-selector { display: flex; gap: 8px; }
+    .crew-btn { flex: 1; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; font-weight: 700; text-align: center; transition: 0.15s; font-size: 0.88rem; }
+    .crew-btn.active { background: rgba(245, 158, 11, 0.15); border-color: var(--accent); color: var(--accent); }
+    .btn-primary { width: 100%; background: var(--accent); color: #000; font-weight: 800; font-size: 1rem; border: none; padding: 14px; border-radius: 10px; cursor: pointer; margin-top: 14px; letter-spacing: 0.3px; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .offline-card { background: var(--bg); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+    .offline-code { color: var(--blue); font-family: monospace; font-weight: 800; font-size: 1rem; }
+    .offline-causes { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .stat-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .stat-val { font-size: 1.12rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .spec-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+    .spec-val { font-size: 0.9rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .section-title { font-size: 0.96rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .checklist-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .checklist-item.done { opacity: 0.55; text-decoration: line-through; }
+    .warn-box { background: rgba(239, 68, 68, 0.12); border-left: 4px solid var(--red); padding: 12px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; }
+    .recall-box { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-left: 4px solid var(--accent); padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem; }
+    .recall-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .recall-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tip-box { background: rgba(34, 197, 94, 0.1); border-left: 4px solid var(--green); padding: 12px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; }
+    .badge-spec { background: rgba(245, 158, 11, 0.18); color: var(--accent); font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; text-transform: uppercase; }
+    .saved-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; gap: 8px; }
+    .saved-item:hover { border-color: var(--blue); }
+    .hotline-box { background: var(--card-alt); border: 1px solid var(--purple); border-radius: 10px; padding: 14px; margin-top: 18px; }
+    .chat-msg { padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+    .chat-user { background: rgba(56, 189, 248, 0.12); border-left: 3px solid var(--blue); }
+    .chat-ai { background: var(--bg); border-left: 3px solid var(--purple); white-space: pre-wrap; }
+    .hidden { display: none; }
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print { display: none !important; }
+      .panel, .stat-box, .spec-box, .checklist-item, .recall-box { border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="logo">
+    <div class="logo-badge">BAYSHEET PRO</div>
+    <div>
+      <h1>OBD-II Shop Foreman</h1>
+      <div class="sub">VIN Decoder • 9,500+ Offline Codes • NHTSA Recalls • AI R&amp;R</div>
+      <div id="dbStatus" class="db-status">⏳ Checking offline code database...</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" onclick="togglePanel('historyPanel')">Saved Jobs (<span id="savedCount">0</span>)</button>
+    <button class="btn-ghost" onclick="togglePanel('backupPanel')">💾 Sync / Backup</button>
+    <button class="btn-ghost" onclick="togglePanel('settingsPanel')">⚙️ API Key</button>
+  </div>
+</header>
+
+<!-- API SETTINGS PANEL -->
+<div id="settingsPanel" class="panel hidden no-print">
+  <div class="section-title">Free Gemini API Configuration</div>
+  <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+    Get a free API key from <strong>aistudio.google.com</strong>. Stored locally on this device only.
+  </p>
+  <div class="grid-2">
+    <div>
+      <label>Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+    </div>
+    <div>
+      <label>Model</label>
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast &amp; Free Tier)</option>
+        <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview (Deep Diagnostics)</option>
+      </select>
+    </div>
+  </div>
+  <button class="btn-primary" style="margin-top:10px; padding:10px;" onclick="saveSettings()">Save Key to Device</button>
+</div>
+
+<!-- BACKUP / SYNC PANEL (PC <-> ANDROID TRANSFER) -->
+<div id="backupPanel" class="panel hidden no-print">
+  <div class="section-title">Transfer Saved Vehicles &amp; Job Sheets (PC ↔ Android)</div>
+  <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+    Export a single backup file of your saved garage vehicles and cached repair sheets to move between PC and Android, or keep as a shop archive.
+  </p>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="btn-ghost" onclick="exportBackup()">⬇️ Export Shop Backup (.json)</button>
+    <label class="btn-ghost" style="margin:0; cursor:pointer; display:inline-block;">
+      ⬆️ Import Backup (.json)
+      <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    </label>
+  </div>
+</div>
+
+<!-- SAVED JOBS HISTORY -->
+<div id="historyPanel" class="panel hidden no-print">
+  <div class="section-title">Cached Shop Job Sheets (Works 100% Offline)</div>
+  <div id="savedList"></div>
+</div>
+
+<!-- MAIN DIAGNOSTIC INPUT -->
+<div class="panel no-print">
+  <!-- MY GARAGE QUICK SELECTOR -->
+  <div class="garage-bar">
+    <div style="flex:1; min-width:220px;">
+      <label>My Garage (Saved Vehicles)</label>
+      <select id="garageSelect" onchange="loadVehicleFromGarage()">
+        <option value="">-- Select a Saved Vehicle or Enter New Below --</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:6px; align-self:flex-end;">
+      <button class="btn-ghost btn-sm" onclick="saveCurrentVehicleToGarage()">+ Save Vehicle</button>
+      <button class="btn-ghost btn-sm" style="color:var(--red);" onclick="deleteSelectedGarageVehicle()">Remove</button>
+    </div>
+  </div>
+
+  <!-- 17-DIGIT VIN DECODER -->
+  <div class="vin-row">
+    <div style="flex:1; min-width:220px;">
+      <label>17-Digit VIN Auto-Decoder (NHTSA Free Lookup)</label>
+      <input type="text" id="vinInput" class="code-input" style="font-size:0.95rem;" maxlength="17" placeholder="Enter 17-digit VIN (or partial VIN)..." />
+    </div>
+    <button id="vinBtn" class="btn-ghost" style="border-color:var(--blue); color:var(--blue);" onclick="decodeVin()">🔍 Decode VIN</button>
+  </div>
+
+  <!-- VEHICLE SPECS -->
+  <div class="grid-4" style="margin-bottom:12px;">
+    <div>
+      <label>Year</label>
+      <input type="text" id="vehYear" placeholder="e.g. 2014" />
+    </div>
+    <div>
+      <label>Make</label>
+      <input type="text" id="vehMake" placeholder="e.g. Ford" />
+    </div>
+    <div>
+      <label>Model</label>
+      <input type="text" id="vehModel" placeholder="e.g. F-150" />
+    </div>
+    <div>
+      <label>Engine / Drivetrain</label>
+      <input type="text" id="vehEngine" placeholder="e.g. 5.0L V8 4WD" />
+    </div>
+  </div>
+
+  <!-- CODES & CREW SIZE -->
+  <div class="grid-2" style="margin-bottom:12px;">
+    <div>
+      <label>OBD-II Trouble Code(s) (Space or Comma Separated)</label>
+      <input type="text" id="dtcInput" class="code-input" placeholder="P0171, P0174, P0300" oninput="runInstantOfflineCheck()" />
+    </div>
+    <div>
+      <label>Crew Size Working on Job</label>
+      <div class="crew-selector">
+        <div class="crew-btn active" data-crew="1" onclick="selectCrew(1, this)">1 Tech (Solo)</div>
+        <div class="crew-btn" data-crew="2" onclick="selectCrew(2, this)">2 Techs</div>
+        <div class="crew-btn" data-crew="3" onclick="selectCrew(3, this)">3+ Techs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYMPTOMS & FREEZE FRAME / LIVE DATA -->
+  <div class="grid-2">
+    <div>
+      <label>Driver Symptoms / Observations (Optional)</label>
+      <input type="text" id="symptomsInput" placeholder="e.g. Rough idle cold, hissing near intake..." />
+    </div>
+    <div>
+      <label>Scanner Freeze-Frame / Live Data (Optional)</label>
+      <input type="text" id="liveDataInput" placeholder="e.g. LTFT B1 +18%, MAF 2.1 g/s, ECT 195F" />
+    </div>
+  </div>
+
+  <!-- INSTANT OFFLINE CODE DECODER PREVIEW -->
+  <div id="instantOfflineBox" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+    <label>Instant Offline Code Database Match (Zero API / Works Offline):</label>
+    <div id="instantOfflineResults"></div>
+  </div>
+
+  <button id="generateBtn" class="btn-primary" onclick="generateShopSheet()">
+    🔧 Generate Full Shop Job Sheet, QuickSpecs &amp; Recalls
+  </button>
+</div>
+
+<!-- STATUS / ERROR -->
+<div id="statusBox" class="panel hidden" style="text-align:center; color:var(--accent); font-weight:700;"></div>
+
+<!-- JOB SHEET OUTPUT -->
+<div id="jobSheetOutput" class="hidden"></div>
+
+<script>
+  const FALLBACK_DTC_DB = {
+    "P0171": { desc: "System Too Lean (Bank 1)", causes: ["Vacuum leak", "Dirty/faulty MAF sensor", "Weak fuel pump or clogged filter"] },
+    "P0174": { desc: "System Too Lean (Bank 2)", causes: ["Intake manifold gasket leak", "PCV hose leak", "MAF sensor contamination"] },
+    "P0300": { desc: "Random/Multiple Cylinder Misfire Detected", causes: ["Worn spark plugs/coils", "Vacuum leak", "Low fuel pressure"] },
+    "P0420": { desc: "Catalyst System Efficiency Below Threshold (Bank 1)", causes: ["Failing catalytic converter", "Exhaust leak before downstream O2 sensor", "Lazy O2 sensor"] },
+    "P0442": { desc: "Evaporative Emission Control System Leak Detected (Small Leak)", causes: ["Loose or cracked gas cap", "Purge valve stuck open", "Cracked EVAP vapor hose"] },
+    "P0455": { desc: "Evaporative Emission Control System Leak Detected (Gross Leak)", causes: ["Missing/loose gas cap", "Disconnected EVAP line", "Faulty canister vent solenoid"] }
+  };
+
+  let FULL_DTC_DB = {};
+  let crewSize = 1;
+  let activeJobContext = null;
+
+  // --- INDEXEDDB OFFLINE CODE STORE ---
+  function openDtcDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("BaySheetDtcStore", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("kv");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function getCachedDtcData() {
+    try {
+      const db = await openDtcDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction("kv", "readonly");
+        const req = tx.objectStore("kv").get("obdex_full");
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch { return null; }
+  }
+
+  async function setCachedDtcData(data) {
+    try {
+      const db = await openDtcDB();
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(data, "obdex_full");
+    } catch {}
+  }
+
+  async function initOfflineDatabase() {
+    const statusEl = document.getElementById("dbStatus");
+    const cached = await getCachedDtcData();
+    if (cached && Object.keys(cached).length > 1000) {
+      FULL_DTC_DB = cached;
+      statusEl.textContent = `✓ Offline DB Ready (${Object.keys(FULL_DTC_DB).length.toLocaleString()} codes cached)`;
+      runInstantOfflineCheck();
+      return;
+    }
+
+    try {
+      statusEl.textContent = "⏳ Syncing 9,500+ offline OBD-II codes for garage use...";
+      const res = await fetch("https://raw.githubusercontent.com/fabio-r-silva/obd-codes/master/codes.json");
+      if (!res.ok) throw new Error("Fallback");
+      const rawList = await res.json();
+      const normalized = {};
+      if (Array.isArray(rawList)) {
+        rawList.forEach(item => {
+          const code = (item.code || item.Code || "").toUpperCase().trim();
+          const desc = item.description || item.Description || item.meaning || "";
+          if (code && desc) normalized[code] = { desc, causes: item.causes || [] };
+        });
+      } else {
+        Object.entries(rawList).forEach(([k, v]) => {
+          normalized[k.toUpperCase().trim()] = typeof v === "string" ? { desc: v, causes: [] } : v;
+        });
+      }
+      if (Object.keys(normalized).length > 500) {
+        FULL_DTC_DB = normalized;
+        await setCachedDtcData(normalized);
+        statusEl.textContent = `✓ Offline DB Cached (${Object.keys(FULL_DTC_DB).length.toLocaleString()} codes available offline)`;
+        runInstantOfflineCheck();
+        return;
+      }
+    } catch {}
+
+    try {
+      const res2 = await fetch("https://raw.githubusercontent.com/todrobbins/dtcdb/master/dtcdb.json");
+      const raw2 = await res2.json();
+      const normalized2 = {};
+      Object.entries(raw2).forEach(([k, v]) => {
+        normalized2[k.toUpperCase().trim()] = { desc: typeof v === "string" ? v : (v.description || JSON.stringify(v)), causes: [] };
+      });
+      if (Object.keys(normalized2).length > 500) {
+        FULL_DTC_DB = normalized2;
+        await setCachedDtcData(normalized2);
+        statusEl.textContent = `✓ Offline DB Cached (${Object.keys(FULL_DTC_DB).length.toLocaleString()} codes available offline)`;
+        runInstantOfflineCheck();
+        return;
+      }
+    } catch {}
+
+    FULL_DTC_DB = FALLBACK_DTC_DB;
+    statusEl.textContent = "✓ Core Offline DB Ready (Connect online once to sync full 9,500+ list)";
+  }
+
+  // --- INIT ---
+  window.onload = () => {
+    const savedKey = localStorage.getItem("baysheet_gemini_key") || "";
+    const savedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+    document.getElementById("apiKeyInput").value = savedKey;
+    document.getElementById("modelSelect").value = savedModel;
+    if (!savedKey) {
+      document.getElementById("settingsPanel").classList.remove("hidden");
+    }
+    renderGarageDropdown();
+    renderSavedJobs();
+    initOfflineDatabase();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  };
+
+  function togglePanel(id) {
+    document.getElementById(id).classList.toggle("hidden");
+  }
+
+  function saveSettings() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    const model = document.getElementById("modelSelect").value;
+    localStorage.setItem("baysheet_gemini_key", key);
+    localStorage.setItem("baysheet_gemini_model", model);
+    document.getElementById("settingsPanel").classList.add("hidden");
+    alert("API settings saved to this device.");
+  }
+
+  // --- MY GARAGE VEHICLE MANAGEMENT ---
+  function getGarage() {
+    return JSON.parse(localStorage.getItem("baysheet_garage") || "[]");
+  }
+
+  function renderGarageDropdown() {
+    const garage = getGarage();
+    const sel = document.getElementById("garageSelect");
+    sel.innerHTML = `<option value="">-- Select a Saved Vehicle (${garage.length}) or Enter New --</option>` +
+      garage.map((v, i) => `<option value="${i}">${v.year} ${v.make} ${v.model} (${v.engine})${v.vin ? ' - VIN: ' + v.vin : ''}</option>`).join("");
+  }
+
+  function saveCurrentVehicleToGarage() {
+    const year = document.getElementById("vehYear").value.trim();
+    const make = document.getElementById("vehMake").value.trim();
+    const model = document.getElementById("vehModel").value.trim();
+    const engine = document.getElementById("vehEngine").value.trim() || "Standard";
+    const vin = document.getElementById("vinInput").value.trim().toUpperCase();
+    if (!year || !make || !model) {
+      alert("Enter at least Year, Make, and Model to save to My Garage.");
+      return;
+    }
+    const garage = getGarage();
+    garage.unshift({ year, make, model, engine, vin });
+    localStorage.setItem("baysheet_garage", JSON.stringify(garage));
+    renderGarageDropdown();
+    document.getElementById("garageSelect").value = "0";
+    alert(`Saved ${year} ${make} ${model} to My Garage!`);
+  }
+
+  function loadVehicleFromGarage() {
+    const idx = document.getElementById("garageSelect").value;
+    if (idx === "") return;
+    const v = getGarage()[Number(idx)];
+    if (!v) return;
+    document.getElementById("vehYear").value = v.year || "";
+    document.getElementById("vehMake").value = v.make || "";
+    document.getElementById("vehModel").value = v.model || "";
+    document.getElementById("vehEngine").value = v.engine || "";
+    document.getElementById("vinInput").value = v.vin || "";
+  }
+
+  function deleteSelectedGarageVehicle() {
+    const idx = document.getElementById("garageSelect").value;
+    if (idx === "") return;
+    const garage = getGarage();
+    garage.splice(Number(idx), 1);
+    localStorage.setItem("baysheet_garage", JSON.stringify(garage));
+    renderGarageDropdown();
+  }
+
+  // --- 17-DIGIT VIN AUTO-DECODER (NHTSA vPIC FREE API) ---
+  async function decodeVin() {
+    const vin = document.getElementById("vinInput").value.trim().toUpperCase();
+    if (vin.length < 8) {
+      alert("Enter a valid 17-digit VIN (or at least the first 8+ characters).");
+      return;
+    }
+    const btn = document.getElementById("vinBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Decoding...";
+    try {
+      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${encodeURIComponent(vin)}?format=json`);
+      const data = await res.json();
+      const info = data.Results && data.Results[0];
+      if (!info || (!info.Make && !info.ModelYear)) {
+        throw new Error("Could not decode VIN. Check characters and try again.");
+      }
+      document.getElementById("vehYear").value = info.ModelYear || "";
+      document.getElementById("vehMake").value = info.Make || "";
+      document.getElementById("vehModel").value = info.Model || "";
+
+      const disp = info.DisplacementL ? `${parseFloat(info.DisplacementL).toFixed(1)}L` : "";
+      const cyl = info.EngineCylinders ? `V${info.EngineCylinders}` : "";
+      const drive = info.DriveType || "";
+      const fuel = info.FuelTypePrimary && info.FuelTypePrimary !== "Gasoline" ? info.FuelTypePrimary : "";
+      document.getElementById("vehEngine").value = [disp, cyl, drive, fuel].filter(Boolean).join(" ").trim();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔍 Decode VIN";
+    }
+  }
+
+  function selectCrew(num, el) {
+    crewSize = num;
+    document.querySelectorAll(".crew-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function parseCodes(raw) {
+    return raw.toUpperCase().split(/[\s,;]+/).map(c => c.trim()).filter(c => /^[PBCU][0-9A-F]{4}$/.test(c));
+  }
+
+  function runInstantOfflineCheck() {
+    const codes = parseCodes(document.getElementById("dtcInput").value);
+    const box = document.getElementById("instantOfflineBox");
+    const res = document.getElementById("instantOfflineResults");
+    if (!codes.length) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    res.innerHTML = codes.map(c => {
+      const entry = FULL_DTC_DB[c] || FALLBACK_DTC_DB[c];
+      if (!entry) {
+        return `<div class="offline-card"><span class="offline-code">${c}</span> — <strong>Manufacturer-Specific / Extended Code</strong><div class="offline-causes">Tap Generate below to pull vehicle-specific OEM definition &amp; R&amp;R steps.</div></div>`;
+      }
+      const causesLine = (entry.causes && entry.causes.length)
+        ? `<div class="offline-causes"><strong>Common Causes:</strong> ${entry.causes.join(" • ")}</div>`
+        : "";
+      return `<div class="offline-card"><span class="offline-code">${c}</span> — <strong>${entry.desc}</strong>${causesLine}</div>`;
+    }).join("");
+  }
+
+  // --- NHTSA RECALLS ---
+  async function fetchNhtsaRecalls(year, make, model) {
+    if (!year || !make || !model) return [];
+    try {
+      const url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.results || [];
+    } catch {
+      return [];
+    }
+  }
+
+  // --- GENERATE ALLDATA / MITCHELL / IDENTIFIX STYLE JOB SHEET ---
+  async function generateShopSheet() {
+    const apiKey = localStorage.getItem("baysheet_gemini_key");
+    if (!apiKey) {
+      document.getElementById("settingsPanel").classList.remove("hidden");
+      alert("Please paste your free Gemini API key first.");
+      return;
+    }
+
+    const year = document.getElementById("vehYear").value.trim();
+    const make = document.getElementById("vehMake").value.trim();
+    const model = document.getElementById("vehModel").value.trim();
+    const engine = document.getElementById("vehEngine").value.trim() || "Standard Engine";
+    const vin = document.getElementById("vinInput").value.trim().toUpperCase();
+    const rawCodes = document.getElementById("dtcInput").value.trim().toUpperCase();
+    const symptoms = document.getElementById("symptomsInput").value.trim() || "None reported";
+    const liveData = document.getElementById("liveDataInput").value.trim() || "None provided";
+
+    if (!rawCodes) {
+      alert("Enter at least one OBD-II trouble code (e.g., P0420).");
+      return;
+    }
+
+    const vehicleStr = `${year || "Any Year"} ${make || "Any Make"} ${model || "Any Model"} (${engine})`;
+    const btn = document.getElementById("generateBtn");
+    const statusBox = document.getElementById("statusBox");
+    const outBox = document.getElementById("jobSheetOutput");
+
+    btn.disabled = true;
+    outBox.classList.add("hidden");
+    statusBox.classList.remove("hidden");
+    statusBox.textContent = `Checking NHTSA recalls, pulling QuickSpecs & calculating ${crewSize}-person labor for ${vehicleStr}...`;
+
+    const prompt = `You are a Master ASE Certified Shop Foreman & Diagnostic Specialist combining the best of ALLDATA (OEM procedures/torques), Mitchell 1 ProDemand (QuickSpecs & labor times), and Identifix Direct-Hit (confirmed real-world fix probabilities).
+
+Vehicle: ${vehicleStr}
+VIN: ${vin || "Not provided"}
+OBD-II Code(s): ${rawCodes}
+Crew Size Working Together: ${crewSize} ${crewSize === 1 ? "person" : "people"}
+Driver Symptoms: ${symptoms}
+Scanner Freeze-Frame / Live Data: ${liveData}
+
+Analyze all codes and any live data together (if multiple codes share a single root cause, call that out clearly). Return ONLY valid JSON matching this exact schema with no markdown fences:
+{
+  "jobTitle": "string (concise repair title)",
+  "quickSpecs": {
+    "oilSpecAndCapacity": "string (e.g. 5W-20 Synthetic • 6.0 qts w/ filter)",
+    "coolantType": "string (e.g. Motorcraft Orange / Dex-Cool)",
+    "sparkPlugGap": "string (e.g. 0.044 in or N/A)",
+    "lugNutTorque": "string (e.g. 150 ft-lbs)",
+    "firingOrder": "string (e.g. 1-3-7-2-6-5-4-8 or N/A)"
+  },
+  "codeBreakdown": [
+    { "code": "string", "definition": "string", "system": "string" }
+  ],
+  "rootCauseSummary": "string (plain-English shop foreman breakdown of what is failing, how codes interact, and what any provided freeze-frame data proves)",
+  "confirmedFixes": [
+    { "cause": "string", "likelihoodPercent": "string (e.g. 68%)", "quickTest": "string (exact multimeter ohm/voltage check, smoke/vacuum test, or bidirectional scan test before buying parts)" }
+  ],
+  "laborEstimate": {
+    "flatRate1TechHours": "string (standard book time, e.g. 1.5 hrs)",
+    "diy1TechHours": "string (realistic driveway estimate accounting for rusty bolts & floor jacks)",
+    "crewAdjustedHours": "string (realistic estimate for ${crewSize} person(s))",
+    "crewWorkflowNote": "string (exact division of labor for ${crewSize} person(s), or honest note if tight engine bay space limits parallel work)",
+    "difficulty": "Beginner | Intermediate | Advanced | Master Tech"
+  },
+  "safetyWarnings": ["string"],
+  "toolsRequired": [
+    { "name": "string", "category": "Standard | Specialty | Supplies" }
+  ],
+  "repairSteps": [
+    { "stepNumber": 1, "title": "string", "instruction": "string (detailed step-by-step OEM R&R instructions)", "torqueOrSpec": "string (exact torque spec, fluid capacity, or 'N/A')" }
+  ],
+  "postRepairVerification": ["string (PCM/throttle relearn procedure, drive cycle monitors, or live data PIDs to verify fix)"]
+}`;
+
+    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+
+    try {
+      const [recalls, geminiRes] = await Promise.all([
+        fetchNhtsaRecalls(year, make, model),
+        fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: "application/json"
+            }
+          })
+        })
+      ]);
+
+      const data = await geminiRes.json();
+      if (!geminiRes.ok) {
+        throw new Error(data.error?.message || "API Request Failed");
+      }
+
+      const rawText = data.candidates[0].content.parts[0].text;
+      const jobData = JSON.parse(rawText);
+      jobData._meta = { vehicle: vehicleStr, vin, codes: rawCodes, crewSize, date: new Date().toLocaleDateString() };
+      jobData._recalls = recalls;
+      jobData._hotlineChat = [];
+
+      saveJobToCache(jobData);
+      renderJobSheet(jobData);
+      statusBox.classList.add("hidden");
+    } catch (err) {
+      statusBox.innerHTML = `<span style="color:var(--red);">Error: ${err.message}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderJobSheet(job) {
+    activeJobContext = job;
+    const out = document.getElementById("jobSheetOutput");
+    out.classList.remove("hidden");
+
+    const recalls = job._recalls || [];
+    const recallsHtml = recalls.length ? `
+      <div class="recall-box">
+        <div style="font-weight:800; color:var(--accent); text-transform:uppercase; margin-bottom:6px;">
+          🚨 NHTSA Factory Safety Recalls Found (${recalls.length}) — Check Before Buying Parts
+        </div>
+        ${recalls.map(r => `
+          <div class="recall-item">
+            <div><strong>Campaign ${r.NHTSACampaignNumber}:</strong> ${r.Component}</div>
+            <div style="color:#cbd5e1; font-size:0.84rem; margin-top:2px;">${r.Summary}</div>
+            <div style="color:var(--green); font-size:0.82rem; margin-top:2px;"><strong>Dealer Remedy:</strong> ${r.Remedy}</div>
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
+
+    const warningsHtml = (job.safetyWarnings || []).map(w => `<div class="warn-box">⚠️ <strong>SAFETY:</strong> ${w}</div>`).join("");
+
+    const qs = job.quickSpecs || {};
+    const quickSpecsHtml = `
+      <div style="margin-bottom:14px;">
+        <div class="section-title" style="font-size:0.85rem; margin-bottom:6px;">📋 Vehicle QuickSpecs</div>
+        <div class="grid-5">
+          <div class="spec-box"><label>Engine Oil</label><div class="spec-val">${qs.oilSpecAndCapacity || "N/A"}</div></div>
+          <div class="spec-box"><label>Coolant</label><div class="spec-val">${qs.coolantType || "N/A"}</div></div>
+          <div class="spec-box"><label>Plug Gap</label><div class="spec-val">${qs.sparkPlugGap || "N/A"}</div></div>
+          <div class="spec-box"><label>Lug Torque</label><div class="spec-val">${qs.lugNutTorque || "N/A"}</div></div>
+          <div class="spec-box"><label>Firing Order</label><div class="spec-val">${qs.firingOrder || "N/A"}</div></div>
+        </div>
+      </div>
+    `;
+
+    const codesHtml = (job.codeBreakdown || []).map(c =>
+      `<div style="margin-bottom:6px;"><strong style="color:var(--accent); font-family:monospace;">${c.code}</strong> (${c.system}): ${c.definition}</div>`
+    ).join("");
+
+    const causesList = job.confirmedFixes || job.likelyCauses || [];
+    const causesHtml = causesList.map((c, idx) => `
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; font-weight:700; gap:8px;">
+          <span>${idx + 1}. ${c.cause}</span>
+          <span style="color:var(--accent); white-space:nowrap;">${c.likelihoodPercent || c.probability} Confirmed Fix Rate</span>
+        </div>
+        <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;"><strong>Verify Before Buying Parts:</strong> ${c.quickTest}</div>
+      </div>
+    `).join("");
+
+    const toolsHtml = (job.toolsRequired || []).map(t => `
+      <label class="checklist-item" onclick="this.classList.toggle('done')">
+        <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('done')" />
+        <div>
+          <strong>${t.name}</strong>
+          ${t.category === "Specialty" ? '<span class="badge-spec">Specialty Tool</span>' : ''}
+          ${t.category === "Supplies" ? '<span class="badge-spec" style="color:var(--blue); background:rgba(56,189,248,0.15);">Shop Supply</span>' : ''}
+        </div>
+      </label>
+    `).join("");
+
+    const stepsHtml = (job.repairSteps || []).map(s => `
+      <label class="checklist-item" onclick="this.classList.toggle('done')">
+        <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('done')" />
+        <div style="width:100%;">
+          <div style="font-weight:800; color:var(--text);">Step ${s.stepNumber}: ${s.title}</div>
+          <div style="font-size:0.92rem; color:#cbd5e1; margin-top:4px;">${s.instruction}</div>
+          ${s.torqueOrSpec && s.torqueOrSpec !== "N/A" ? `<div style="margin-top:6px; font-size:0.82rem; color:var(--accent); font-weight:700;">🔩 SPEC / TORQUE: ${s.torqueOrSpec}</div>` : ''}
+        </div>
+      </label>
+    `).join("");
+
+    const verifyHtml = (job.postRepairVerification || []).map(v => `<li style="margin-left:18px; margin-bottom:4px;">${v}</li>`).join("");
+
+    const existingChatHtml = (job._hotlineChat || []).map(m =>
+      `<div class="chat-msg ${m.role === 'user' ? 'chat-user' : 'chat-ai'}"><strong>${m.role === 'user' ? 'You:' : 'Master Tech:'}</strong> ${m.text}</div>`
+    ).join("");
+
+    out.innerHTML = `
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.82rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${job._meta.vehicle} • Codes: ${job._meta.codes}</div>
+            <h2 style="font-size:1.35rem; margin-top:2px;">${job.jobTitle}</h2>
+          </div>
+          <button class="btn-ghost no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+
+        ${recallsHtml}
+        ${warningsHtml}
+        ${quickSpecsHtml}
+
+        <!-- LABOR & CREW TIME GRID -->
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="stat-box">
+            <label>Book Time (1 Tech)</label>
+            <div class="stat-val">${job.laborEstimate.flatRate1TechHours}</div>
+          </div>
+          <div class="stat-box">
+            <label>Driveway Est. (1 Tech)</label>
+            <div class="stat-val">${job.laborEstimate.diy1TechHours}</div>
+          </div>
+          <div class="stat-box" style="border-color:var(--accent);">
+            <label>Crew Time (${job._meta.crewSize} Techs)</label>
+            <div class="stat-val">${job.laborEstimate.crewAdjustedHours}</div>
+          </div>
+          <div class="stat-box">
+            <label>Skill Level</label>
+            <div class="stat-val" style="color:var(--blue);">${job.laborEstimate.difficulty}</div>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <strong>👥 Crew Strategy (${job._meta.crewSize} ${job._meta.crewSize === 1 ? "Person" : "People"}):</strong> ${job.laborEstimate.crewWorkflowNote}
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="section-title">1. Code Breakdown &amp; Root Cause</div>
+          <div style="background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:10px;">
+            ${codesHtml}
+            <hr style="border:0; border-top:1px solid var(--border); margin:8px 0;" />
+            <p style="font-size:0.93rem;">${job.rootCauseSummary}</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="section-title">2. Confirmed Fixes &amp; Pre-Parts Verification</div>
+          ${causesHtml}
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="section-title">3. Tools &amp; Supplies Checklist (Tap to Check Off)</div>
+          ${toolsHtml}
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="section-title">4. Step-by-Step R&amp;R Procedure</div>
+          ${stepsHtml}
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="section-title">5. Post-Repair Reset &amp; Verification</div>
+          <ul style="background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); font-size:0.92rem;">
+            ${verifyHtml}
+          </ul>
+        </div>
+
+        <!-- MASTER TECH HOTLINE FOLLOW-UP (IDENTIFIX STYLE) -->
+        <div class="hotline-box no-print">
+          <div class="section-title" style="color:var(--purple); margin-bottom:6px;">📞 Ask the Master Tech Hotline (Job-Specific Help)</div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+            Stuck on a hidden bolt, wire color, connector release tab, or test reading on this ${job._meta.vehicle}? Ask below:
+          </p>
+          <div id="hotlineMessages">${existingChatHtml}</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="text" id="hotlineInput" placeholder="e.g. Where is the Bank 1 upstream O2 connector located?" onkeydown="if(event.key==='Enter') askMasterTech()" />
+            <button id="hotlineBtn" class="btn-ghost" style="border-color:var(--purple); color:var(--purple); white-space:nowrap;" onclick="askMasterTech()">Ask Tech</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function askMasterTech() {
+    if (!activeJobContext) return;
+    const apiKey = localStorage.getItem("baysheet_gemini_key");
+    if (!apiKey) return alert("Set your Gemini API key first.");
+    const input = document.getElementById("hotlineInput");
+    const question = input.value.trim();
+    if (!question) return;
+
+    const btn = document.getElementById("hotlineBtn");
+    const msgBox = document.getElementById("hotlineMessages");
+    input.value = "";
+    btn.disabled = true;
+
+    activeJobContext._hotlineChat.push({ role: "user", text: question });
+    msgBox.innerHTML += `<div class="chat-msg chat-user"><strong>You:</strong> ${question}</div>`;
+    const loadingId = "loading_" + Date.now();
+    msgBox.innerHTML += `<div id="${loadingId}" class="chat-msg chat-ai" style="color:var(--muted);">Master Tech checking service manual...</div>`;
+
+    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+    const contextPrompt = `You are an ASE Master Technician assisting a mechanic mid-repair on a ${activeJobContext._meta.vehicle} with code(s) ${activeJobContext._meta.codes} (${activeJobContext.jobTitle}).
+Give a direct, practical, shop-floor answer (wire colors, connector locations, bolt access tricks, or multimeter readings) to this follow-up question:
+"${question}"`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: contextPrompt }] }],
+          generationConfig: { temperature: 0.25 }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Error");
+      const reply = data.candidates[0].content.parts[0].text.trim();
+      document.getElementById(loadingId).remove();
+      activeJobContext._hotlineChat.push({ role: "ai", text: reply });
+      msgBox.innerHTML += `<div class="chat-msg chat-ai"><strong>Master Tech:</strong> ${reply}</div>`;
+      updateTopCachedJob(activeJobContext);
+    } catch (err) {
+      document.getElementById(loadingId).innerHTML = `<span style="color:var(--red);">Error: ${err.message}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // --- CACHE & JSON EXPORT/IMPORT ---
+  function saveJobToCache(jobData) {
+    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
+    existing.unshift(jobData);
+    if (existing.length > 40) existing.pop();
+    localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
+    renderSavedJobs();
+  }
+
+  function updateTopCachedJob(updatedJob) {
+    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
+    if (existing.length && existing[0]._meta.codes === updatedJob._meta.codes && existing[0]._meta.vehicle === updatedJob._meta.vehicle) {
+      existing[0] = updatedJob;
+      localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
+    }
+  }
+
+  function renderSavedJobs() {
+    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
+    document.getElementById("savedCount").textContent = existing.length;
+    const list = document.getElementById("savedList");
+    if (!existing.length) {
+      list.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">No cached jobs yet. Every generated repair sheet saves here automatically for offline garage access.</div>`;
+      return;
+    }
+    list.innerHTML = existing.map((item, i) => `
+      <div class="saved-item" onclick="loadCachedJob(${i})">
+        <div>
+          <strong>${item._meta.vehicle}</strong> — <span style="color:var(--accent); font-family:monospace;">${item._meta.codes}</span>
+          <div style="font-size:0.8rem; color:var(--muted);">${item.jobTitle} (${item._meta.crewSize} Techs • ${item._meta.date})</div>
+        </div>
+        <span style="color:var(--blue); font-size:0.85rem; font-weight:700;">Open →</span>
+      </div>
+    `).join("");
+  }
+
+  function loadCachedJob(index) {
+    const existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]");
+    if (existing[index]) {
+      renderJobSheet(existing[index]);
+      document.getElementById("historyPanel").classList.add("hidden");
+    }
+  }
+
+  function exportBackup() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      garage: getGarage(),
+      savedJobs: JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]")
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `baysheet-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.garage)) {
+          localStorage.setItem("baysheet_garage", JSON.stringify(data.garage));
+          renderGarageDropdown();
+        }
+        if (Array.isArray(data.savedJobs)) {
+          localStorage.setItem("baysheet_saved_jobs", JSON.stringify(data.savedJobs));
+          renderSavedJobs();
+        }
+        alert("Backup imported successfully!");
+      } catch {
+        alert("Invalid backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+</script>
+</body>
+</html>
