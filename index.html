@@ -883,4 +883,102 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: contextPrompt }] }],
-          generationConfig: { temperature
+          generationConfig: { temperature: 0.25 }
+        })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error((data.error && data.error.message) || "Error");
+      var reply = data.candidates[0].content.parts[0].text.trim();
+      document.getElementById(loadingId).remove();
+      activeJobContext._hotlineChat.push({ role: "ai", text: reply });
+      msgBox.innerHTML += '<div class="chat-msg chat-ai"><strong>Master Tech:</strong> ' + reply + '</div>';
+      updateTopCachedJob(activeJobContext);
+    } catch (err) {
+      document.getElementById(loadingId).innerHTML = '<span style="color:var(--red);">Error: ' + err.message + '</span>';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function saveJobToCache(jobData) {
+    var existing = [];
+    try { existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]"); } catch (e) {}
+    existing.unshift(jobData);
+    if (existing.length > 40) existing.pop();
+    localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
+    renderSavedJobs();
+  }
+
+  function updateTopCachedJob(updatedJob) {
+    var existing = [];
+    try { existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]"); } catch (e) {}
+    if (existing.length && existing[0]._meta.codes === updatedJob._meta.codes && existing[0]._meta.vehicle === updatedJob._meta.vehicle) {
+      existing[0] = updatedJob;
+      localStorage.setItem("baysheet_saved_jobs", JSON.stringify(existing));
+    }
+  }
+
+  function renderSavedJobs() {
+    var existing = [];
+    try { existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]"); } catch (e) {}
+    document.getElementById("savedCount").textContent = existing.length;
+    var list = document.getElementById("savedList");
+    if (!existing.length) {
+      list.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">No cached jobs yet. Every generated repair sheet saves here automatically for offline garage access.</div>';
+      return;
+    }
+    list.innerHTML = existing.map(function(item, i) {
+      return '<div class="saved-item" onclick="loadCachedJob(' + i + ')">' +
+        '<div><strong>' + item._meta.vehicle + '</strong> — <span style="color:var(--accent); font-family:monospace;">' + item._meta.codes + '</span>' +
+        '<div style="font-size:0.8rem; color:var(--muted);">' + item.jobTitle + ' (' + item._meta.crewSize + ' Techs • ' + item._meta.date + ')</div></div>' +
+        '<span style="color:var(--blue); font-size:0.85rem; font-weight:700;">Open →</span></div>';
+    }).join("");
+  }
+
+  function loadCachedJob(index) {
+    var existing = [];
+    try { existing = JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]"); } catch (e) {}
+    if (existing[index]) {
+      renderJobSheet(existing[index]);
+      document.getElementById("historyPanel").classList.add("hidden");
+    }
+  }
+
+  function exportBackup() {
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      garage: getGarage(),
+      savedJobs: JSON.parse(localStorage.getItem("baysheet_saved_jobs") || "[]")
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "baysheet-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  }
+
+  function importBackup(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        if (Array.isArray(data.garage)) {
+          localStorage.setItem("baysheet_garage", JSON.stringify(data.garage));
+          renderGarageDropdown();
+        }
+        if (Array.isArray(data.savedJobs)) {
+          localStorage.setItem("baysheet_saved_jobs", JSON.stringify(data.savedJobs));
+          renderSavedJobs();
+        }
+        alert("Backup imported successfully!");
+      } catch (err) {
+        alert("Invalid backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+</script>
+</body>
+</html>
