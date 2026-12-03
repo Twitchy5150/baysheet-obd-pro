@@ -1,4 +1,4 @@
-const CACHE_NAME = "baysheet-obd-pro-v3";
+const CACHE_NAME = "baysheet-obd-pro-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
