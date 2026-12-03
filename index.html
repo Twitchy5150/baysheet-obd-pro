@@ -335,7 +335,7 @@
   // --- INIT ---
   window.onload = () => {
     const savedKey = localStorage.getItem("baysheet_gemini_key") || "";
-    const savedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+    const savedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
     document.getElementById("apiKeyInput").value = savedKey;
     document.getElementById("modelSelect").value = savedModel;
     if (!savedKey) {
@@ -568,7 +568,7 @@ Analyze all codes and any live data together (if multiple codes share a single r
   "postRepairVerification": ["string (PCM/throttle relearn procedure, drive cycle monitors, or live data PIDs to verify fix)"]
 }`;
 
-    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
 
     try {
       const [recalls, geminiRes] = await Promise.all([
@@ -790,7 +790,7 @@ Analyze all codes and any live data together (if multiple codes share a single r
     const loadingId = "loading_" + Date.now();
     msgBox.innerHTML += `<div id="${loadingId}" class="chat-msg chat-ai" style="color:var(--muted);">Master Tech checking service manual...</div>`;
 
-    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-2.5-flash";
+    const selectedModel = localStorage.getItem("baysheet_gemini_model") || "gemini-3.5-flash-lite";
     const contextPrompt = `You are an ASE Master Technician assisting a mechanic mid-repair on a ${activeJobContext._meta.vehicle} with code(s) ${activeJobContext._meta.codes} (${activeJobContext.jobTitle}).
 Give a direct, practical, shop-floor answer (wire colors, connector locations, bolt access tricks, or multimeter readings) to this follow-up question:
 "${question}"`;
